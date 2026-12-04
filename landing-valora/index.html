@@ -203,6 +203,7 @@
   footer .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 16px; color: #fff; }
 
   /* Botón fijo abajo en móvil */
+  .input::placeholder { color: #a3adab; font-weight: 400; opacity: 1; }
   .sticky { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.94); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-top: 1px solid var(--line); transform: translateY(110%); transition: transform .25s ease; }
   .sticky.show { transform: none; }
   .sticky .btn { min-height: 52px; font-size: clamp(15px, 4.5vw, 17px); box-shadow: none; }
@@ -308,7 +309,7 @@
           </div>
           <div class="field">
             <label for="precio">Precio de compra</label>
-            <div class="money"><span>$</span><input class="input" id="precio" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="150" aria-describedby="precioUnidad"><span class="suffix" id="precioUnidad">millones de pesos</span></div>
+            <div class="money"><span>$</span><input class="input" id="precio" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="Ej: 150" aria-describedby="precioUnidad"><span class="suffix" id="precioUnidad">millones de pesos</span></div>
             <small class="hint-err">Escribe el precio en millones, por ejemplo 150</small>
           </div>
           <div class="estimate" id="estimate" aria-live="polite">
@@ -551,8 +552,8 @@
   };
   const lista = xs => xs.length === 1 ? xs[0] : xs.slice(0, -1).join(", ") + " y " + xs[xs.length - 1];
 
-  form.addEventListener("input", e => { e.target.removeAttribute("aria-invalid"); err.textContent = ""; });
-  form.addEventListener("change", e => e.target.removeAttribute("aria-invalid"));
+  form.addEventListener("input", e => { e.target.removeAttribute("aria-invalid"); err.textContent = ""; toast.classList.remove("show"); });
+  form.addEventListener("change", e => { e.target.removeAttribute("aria-invalid"); toast.classList.remove("show"); });
   form.addEventListener("submit", e => {
     e.preventDefault();
     const { vMarca, vRef, n, campos } = leer();
