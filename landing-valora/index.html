@@ -121,9 +121,30 @@
   .money span { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 600; }
   .money .input { padding-left: 30px; padding-right: 156px; font-family: var(--display); font-weight: 700; font-size: 20px; }
   .money .suffix { left: auto; right: 14px; font-family: var(--ui); font-weight: 600; font-size: 15px; pointer-events: none; }
-  .estimate { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; line-height: 1.3; margin: 2px 0 14px; padding: 14px 16px; border-radius: 14px; background: var(--brand-dark); color: rgba(255,255,255,.8); font-size: 14px; }
-  .estimate b { font-family: var(--display); font-size: 24px; color: var(--accent); }
-  .estimate small { flex-basis: 100%; font-size: 12px; color: rgba(255,255,255,.55); }
+  /* Beneficio en suspenso: se revela al llenar las 3 casillas */
+  .estimate { display: grid; gap: 8px; line-height: 1.3; margin: 2px 0 14px; padding: 16px; border-radius: 14px; background: var(--brand-dark); color: rgba(255,255,255,.85); font-size: 14.5px; text-align: center; }
+  .est-msg { display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; }
+  .est-msg svg { width: 18px; height: 18px; color: var(--accent); flex: none; }
+  .estimate.open .est-msg svg { display: none; }
+  .estimate b { font-family: var(--display); font-size: 30px; color: var(--accent); letter-spacing: -.01em; transition: filter .5s, opacity .5s; }
+  .estimate:not(.open) b { filter: blur(9px); opacity: .7; user-select: none; }
+  .estimate.open b { animation: reveal .6s cubic-bezier(.2,1.3,.4,1) both; }
+  @keyframes reveal { from { transform: scale(.6); } to { transform: scale(1); } }
+  .est-dots { display: flex; justify-content: center; gap: 6px; }
+  .est-dots i { width: 34px; height: 6px; border-radius: 99px; background: rgba(255,255,255,.18); transition: background .3s; }
+  .est-dots i.on { background: var(--accent); }
+  .estimate.open .est-dots { display: none; }
+  .estimate small { font-size: 12px; color: rgba(255,255,255,.55); }
+  .estimate:not(.open) small { display: none; }
+  .hint-err { display: none; color: #e0301e; font-size: 13px; font-weight: 600; }
+  .field:has([aria-invalid="true"]) .hint-err { display: block; }
+  .shake { animation: shake .4s; }
+  @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+  /* Aviso flotante cuando falta una casilla */
+  .toast { position: fixed; left: 50%; top: 14px; z-index: 60; width: min(92vw, 440px); transform: translate(-50%, -140%); display: flex; gap: 10px; align-items: flex-start; padding: 14px 16px; border-radius: 14px; background: #fff; color: var(--ink); border-left: 5px solid #e0301e; box-shadow: 0 16px 40px -12px rgba(11,31,36,.5); font-size: 15px; line-height: 1.35; transition: transform .35s cubic-bezier(.2,1.2,.4,1); }
+  .toast.show { transform: translate(-50%, 0); }
+  .toast strong { display: block; font-family: var(--display); font-size: 15.5px; }
+  .toast .ico { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #e0301e; color: #fff; display: grid; place-items: center; font-weight: 800; font-family: var(--display); }
   .err { color: #e0301e; font-size: 14px; min-height: 1em; margin: -4px 0 10px; }
   .calc-note { font-size: 13px; color: var(--muted); text-align: center; margin: 10px 0 0; }
 
@@ -277,17 +298,25 @@
             <label for="marca">Marca</label>
             <select class="input" id="marca"><option value="">Selecciona la marca</option></select>
             <input class="input other" id="marcaOtra" placeholder="Escribe la marca" autocomplete="off" hidden>
+            <small class="hint-err">Elige la marca de tu carro</small>
           </div>
           <div class="field">
             <label for="referencia">Referencia</label>
             <select class="input" id="referencia" disabled><option value="">Primero elige la marca</option></select>
             <input class="input other" id="refOtra" placeholder="Escribe la referencia" autocomplete="off" hidden>
+            <small class="hint-err">Elige la referencia de tu carro</small>
           </div>
           <div class="field">
             <label for="precio">Precio de compra</label>
             <div class="money"><span>$</span><input class="input" id="precio" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="150" aria-describedby="precioUnidad"><span class="suffix" id="precioUnidad">millones de pesos</span></div>
+            <small class="hint-err">Escribe el precio en millones, por ejemplo 150</small>
           </div>
-          <div class="estimate" id="estimate" hidden>Tu reintegro podría ser de hasta <b id="estVal">$0</b><small>El valor dependerá del tipo de contribuyente.</small></div>
+          <div class="estimate" id="estimate" aria-live="polite">
+            <div class="est-msg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span id="estMsg">Rellena las 3 casillas para revelar tu beneficio</span></div>
+            <b id="estVal" aria-hidden="true">$00.000.000</b>
+            <div class="est-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <small>El valor dependerá del tipo de contribuyente.</small>
+          </div>
           <p class="err" id="calcErr" role="alert"></p>
           <button type="submit" class="btn" data-cta><svg><use href="#wa"/></svg><span class="lbl">Quiero mi beneficio&nbsp;→</span></button>
           <p class="calc-note">Respuesta por WhatsApp inmediata</p>
@@ -401,6 +430,8 @@
   </div>
 </footer>
 
+<div class="toast" id="toast" role="alert" aria-live="assertive"><span class="ico">!</span><div><strong id="toastTit">Te falta llenar una casilla</strong><span id="toastTxt"></span></div></div>
+
 <div class="sticky" id="sticky"><a class="btn" href="#calculadora" data-calc data-loc="boton_fijo_movil"><svg><use href="#calc"/></svg><span class="lbl">Descubre si tu carro aplica&nbsp;→</span></a></div>
 
 <script>
@@ -432,7 +463,7 @@
   }));
 
   // Calculadora: marcas y referencias certificables (modelos_certificables.docx), mensaje a WhatsApp con los datos
-  const MODELOS = {"Toyota":["Corolla HEV","Corolla Cross HEV","Yaris Cross HEV","RAV4 HEV","Camry HEV","Land Cruiser Prado HEV"],"Tesla":["Model 3","Model Y","Model S","Model X"],"BYD":["Dolphin","Dolphin Mini (Seagull)","Yuan Plus","Yuan Up","Song Plus EV","Han EV","Tang EV","Seal","Song Plus DM-i","Qin Plus DM-i","Tang DM-i","Shark DM-i (Pickup)"],"Volvo":["EX30","EX40 (antes XC40 Recharge)","EC40 (antes C40 Recharge)","EX90","XC60 Recharge PHEV (T8)","XC90 Recharge PHEV (T8)","S60 Recharge PHEV"],"Mercedes-Benz":["EQA","EQB","EQE","EQE SUV","EQS","EQS SUV","C 300e","GLC 300e","GLE 350de / GLE 400e"],"BMW":["iX1","iX2","iX3","i4","i5","i7","iX","330e","530e / 550e","X1 xDrive25e / xDrive30e","X3 xDrive30e","X5 xDrive50e","XM"],"Audi":["e-tron","Q4 e-tron","Q8 e-tron","e-tron GT"],"Changan":["Lumin","E-Star","Deepal S07 EV","Deepal L07 EV"],"Chery":["Tiggo 4 Pro HEV","Tiggo 7 Pro PHEV (e+)","Tiggo 8 Pro PHEV (e+)","Tiggo 9 PHEV"],"Chevrolet":["Bolt EUV","Equinox EV","Blazer EV","Captiva PHEV"],"FAW / Bestune":["Xiaoma"],"Ford":["Mustang Mach-E","E-Transit","Escape HEV","Maverick HEV","Territory HEV","F-150 HEV (PowerBoost)"],"GAC":["Emkoo HEV"],"Geely":["Starray HEV"],"GWM (Haval / Tank / Wey)":["Haval Jolion HEV","Haval H6 HEV","Tank 300 HEV","Tank 500 HEV","Haval H6 PHEV"],"Honda":["Civic e:HEV","CR-V e:HEV","Accord e:HEV"],"Hyundai":["Kona EV","Ioniq 5","Ioniq 6","Kona HEV","Tucson HEV","Santa Fe HEV"],"JAC":["E10X","E-J7","E-JS4"],"Jaguar":["F-Pace PHEV"],"Jeep":["Grand Cherokee 4xe","Wrangler 4xe","Compass 4xe"],"Jetour":["T2 PHEV"],"Kia":["EV3","EV5","EV6","EV9","Niro EV","Niro HEV","Sportage HEV","Carnival HEV","Sorento HEV"],"Land Rover":["Range Rover Sport PHEV","Range Rover Velar PHEV","Range Rover Evoque PHEV","Defender PHEV"],"Lexus":["UX 250h / 300h","NX 350h","RX 350h / 500h","ES 300h"],"MG (Morris Garages)":["MG4 EV","MG ZS EV","Cyberster"],"Mini":["Cooper E / SE","Countryman SE ALL4"],"Mitsubishi":["Outlander PHEV"],"Nissan":["Leaf","Kicks e-POWER","X-Trail e-POWER"],"Opel":["Rocks-e"],"Peugeot":["e-2008"],"Porsche":["Taycan","Macan EV","Cayenne E-Hybrid","Panamera E-Hybrid"],"Renault":["Kwid E-Tech","Megane E-Tech","Master E-Tech","Kangoo E-Tech","Arkana E-Tech Full Hybrid","Austral E-Tech","Duster E-Tech Hybrid","Koleos E-Tech"],"Subaru":["Forester Strong Hybrid"],"Zeekr":["001","X"]};
+  const MODELOS = {"Toyota":["Corolla Cross HEV","Corolla HEV","Yaris Cross HEV","RAV4 HEV","Camry HEV","Land Cruiser Prado HEV"],"BYD":["Yuan Up","Dolphin Mini (Seagull)","Yuan Plus","Song Plus DM-i","Song Plus EV","Seal","Dolphin","Han EV","Tang EV","Qin Plus DM-i","Tang DM-i","Shark DM-i (Pickup)"],"Tesla":["Model Y","Model 3","Model X","Model S"],"Hyundai":["Kona HEV","Tucson HEV","Kona EV","Santa Fe HEV","Ioniq 5","Ioniq 6"],"Ford":["Escape HEV","Territory HEV","F-150 HEV (PowerBoost)","Mustang Mach-E","E-Transit","Maverick HEV"],"Kia":["Niro HEV","EV5","Niro EV","Sportage HEV","EV3","EV9","EV6","Carnival HEV","Sorento HEV"],"Renault":["Kwid E-Tech","Duster E-Tech Hybrid","Koleos E-Tech","Arkana E-Tech Full Hybrid","Megane E-Tech","Master E-Tech","Kangoo E-Tech","Austral E-Tech"],"Chery":["Tiggo 4 Pro HEV","Tiggo 7 Pro PHEV (e+)","Tiggo 9 PHEV","Tiggo 8 Pro PHEV (e+)"],"BMW":["iX1","X3 xDrive30e","iX2","i7","iX","iX3","i4","i5","330e","530e / 550e","X1 xDrive25e / xDrive30e","X5 xDrive50e","XM"],"Mini":["Cooper E / SE","Countryman SE ALL4"],"Changan":["Deepal S07 EV","Lumin","E-Star","Deepal L07 EV"],"Volvo":["EX30","EX40 (antes XC40 Recharge)","EC40 (antes C40 Recharge)","EX90","XC60 Recharge PHEV (T8)","XC90 Recharge PHEV (T8)","S60 Recharge PHEV"],"Nissan":["Leaf","X-Trail e-POWER","Kicks e-POWER"],"Chevrolet":["Blazer EV","Bolt EUV","Captiva PHEV","Equinox EV"],"Mercedes-Benz":["GLC 300e","EQS SUV","GLE 350de / GLE 400e","EQA","EQB","EQE","EQE SUV","EQS","C 300e"],"Audi":["e-tron","Q4 e-tron","Q8 e-tron","e-tron GT"],"GWM (Haval / Tank / Wey)":["Tank 300 HEV","Haval Jolion HEV","Haval H6 HEV","Tank 500 HEV","Haval H6 PHEV"],"FAW / Bestune":["Xiaoma"],"Geely":["Starray HEV"],"Land Rover":["Range Rover Sport PHEV","Range Rover Velar PHEV","Range Rover Evoque PHEV","Defender PHEV"],"MG (Morris Garages)":["Cyberster","MG4 EV","MG ZS EV"],"Subaru":["Forester Strong Hybrid"],"GAC":["Emkoo HEV"],"JAC":["E-JS4","E10X","E-J7"],"Jeep":["Grand Cherokee 4xe","Wrangler 4xe","Compass 4xe"],"Jaguar":["F-Pace PHEV"],"Jetour":["T2 PHEV"],"Mitsubishi":["Outlander PHEV"],"Opel":["Rocks-e"],"Peugeot":["e-2008"],"Zeekr":["001","X"],"Honda":["Civic e:HEV","CR-V e:HEV","Accord e:HEV"],"Lexus":["UX 250h / 300h","NX 350h","RX 350h / 500h","ES 300h"],"Porsche":["Taycan","Macan EV","Cayenne E-Hybrid","Panamera E-Hybrid"]};
   const OTRO = "Otro";
   const form = $("#calcForm"), marca = $("#marca"), ref = $("#referencia"), precio = $("#precio"), err = $("#calcErr");
   const marcaOtra = $("#marcaOtra"), refOtra = $("#refOtra");
@@ -462,24 +493,80 @@
   const cop = n => "$" + Math.round(n).toLocaleString("es-CO");
   precio.addEventListener("input", () => {
     precio.value = precio.value.replace(/\./g, ",").replace(/[^\d,]/g, "").replace(/,(?=.*,)/g, "");
-    const n = parse(precio.value);
-    $("#estimate").hidden = n < 10000000;
-    $("#estVal").textContent = cop(n * 0.28);
   });
-  form.addEventListener("input", e => { e.target.removeAttribute("aria-invalid"); err.textContent = ""; });
-  form.addEventListener("submit", e => {
-    e.preventDefault();
+
+  // Estado de las 3 casillas (con "Otro", cuenta lo que la persona escribió)
+  const leer = () => {
     const otraMarca = marca.value === OTRO, otraRef = otraMarca || ref.value === OTRO;
     const vMarca = otraMarca ? marcaOtra.value.trim() : marca.value;
     const vRef = otraRef ? refOtra.value.trim() : ref.value;
     const n = parse(precio.value);
-    const checks = [[otraMarca ? marcaOtra : marca, !vMarca], [otraRef ? refOtra : ref, !vRef], [precio, n < 10000000]];
-    checks.forEach(([el, bad]) => bad ? el.setAttribute("aria-invalid", "true") : el.removeAttribute("aria-invalid"));
-    const first = checks.find(([, bad]) => bad);
-    if (first) {
-      err.textContent = n && n < 10000000 ? "Escribe el precio en millones, por ejemplo 150." : "Completa la marca, la referencia y el precio de compra.";
-      track("calc_error", { field: first[0].id });
-      first[0].focus();
+    return { vMarca, vRef, n, campos: [
+      { el: otraMarca ? marcaOtra : marca, ok: !!vMarca, nombre: "la marca" },
+      { el: otraRef ? refOtra : ref, ok: !!vRef, nombre: "la referencia" },
+      { el: precio, ok: n >= 10000000, nombre: "el precio de compra" },
+    ] };
+  };
+
+  // Beneficio en suspenso: "Rellena las 3 casillas…" → faltan 2 → falta 1 → se revela
+  const est = $("#estimate"), estVal = $("#estVal"), estMsg = $("#estMsg"), dots = $$(".est-dots i");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let revelado = 0, anim;
+  const contar = valor => {
+    cancelAnimationFrame(anim);
+    if (reduce) { estVal.textContent = cop(valor); return; }
+    const t0 = performance.now(), dur = 900;
+    const paso = t => { const k = Math.min(1, (t - t0) / dur); estVal.textContent = cop(valor * (1 - Math.pow(1 - k, 3))); if (k < 1) anim = requestAnimationFrame(paso); };
+    anim = requestAnimationFrame(paso);
+  };
+  const actualizar = () => {
+    const { campos, n } = leer();
+    const llenas = campos.filter(c => c.ok).length, faltan = 3 - llenas;
+    dots.forEach((d, i) => d.classList.toggle("on", i < llenas));
+    if (faltan === 0) {
+      const valor = n * 0.28;
+      estMsg.textContent = "Tu reintegro podría ser de hasta";
+      estVal.removeAttribute("aria-hidden");
+      if (!est.classList.contains("open") || valor !== revelado) { est.classList.add("open"); contar(valor); revelado = valor; }
+    } else {
+      cancelAnimationFrame(anim);
+      est.classList.remove("open"); revelado = 0;
+      estVal.textContent = "$00.000.000"; estVal.setAttribute("aria-hidden", "true");
+      estMsg.textContent = faltan === 3 ? "Rellena las 3 casillas para revelar tu beneficio"
+        : faltan === 2 ? "¡Vas bien! Te faltan 2 casillas para revelar tu beneficio"
+        : "¡Ya casi! Te falta 1 casilla para revelar tu beneficio";
+    }
+  };
+  ["input", "change"].forEach(ev => form.addEventListener(ev, actualizar));
+
+  // Aviso cuando falta llenar una casilla
+  const toast = $("#toast"), toastTxt = $("#toastTxt");
+  let toastT;
+  const avisar = (texto, faltan = 1) => {
+    $("#toastTit").textContent = faltan > 1 ? `Te faltan ${faltan} casillas por llenar` : "Te falta llenar una casilla";
+    toastTxt.textContent = texto;
+    toast.classList.add("show");
+    clearTimeout(toastT);
+    toastT = setTimeout(() => toast.classList.remove("show"), 4500);
+  };
+  const lista = xs => xs.length === 1 ? xs[0] : xs.slice(0, -1).join(", ") + " y " + xs[xs.length - 1];
+
+  form.addEventListener("input", e => { e.target.removeAttribute("aria-invalid"); err.textContent = ""; });
+  form.addEventListener("change", e => e.target.removeAttribute("aria-invalid"));
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const { vMarca, vRef, n, campos } = leer();
+    campos.forEach(c => c.ok ? c.el.removeAttribute("aria-invalid") : c.el.setAttribute("aria-invalid", "true"));
+    const faltan = campos.filter(c => !c.ok);
+    if (faltan.length) {
+      const nombres = faltan.map(c => c.nombre);
+      const precioMal = n && n < 10000000;
+      err.textContent = `Te falta llenar ${lista(nombres)}.`;
+      avisar(precioMal && faltan.length === 1 ? "Escribe el precio en millones, por ejemplo 150." : `Completa ${lista(nombres)} para revelar tu beneficio.`, faltan.length);
+      track("calc_error", { field: faltan[0].el.id });
+      faltan.forEach(c => { const f = c.el.closest(".field"); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); });
+      faltan[0].el.focus({ preventScroll: true });
+      faltan[0].el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
       return;
     }
     const msg = `${MENSAJE}\n\n• Marca: ${vMarca}\n• Referencia: ${vRef}\n• Precio de compra: ${cop(n)}`;
@@ -525,7 +612,8 @@
 
   // Botón fijo en móvil: solo aparece cuando ningún otro botón de WhatsApp está en pantalla
   const sticky = $("#sticky");
-  const ctas = $$("[data-calc], [data-cta]").filter(a => !sticky.contains(a) && !a.closest("header"));
+  // La calculadora cuenta como "botón en pantalla": mientras la llenan, el botón fijo no la tapa
+  const ctas = $$("[data-calc], [data-cta], #calcForm").filter(a => !sticky.contains(a) && !a.closest("header"));
   const sync = () => {
     const vh = window.innerHeight || document.documentElement.clientHeight;
     const visible = ctas.some(a => { const r = a.getBoundingClientRect(); return r.bottom > 0 && r.top < vh; });

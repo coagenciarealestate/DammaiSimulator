@@ -212,6 +212,10 @@
         const marca = document.getElementById("marca").value;
         if (id === "marca" && marca) track("calc_brand", { brand: marca });
         if (id === "referencia" && e.target.value) track("calc_model", { brand: marca, model: e.target.value });
+        // Marca o referencia escritas a mano (opción "Otro")
+        const escrito = e.target.value.trim();
+        if (id === "marcaOtra" && escrito) track("calc_brand", { brand: escrito });
+        if (id === "refOtra" && escrito) track("calc_model", { brand: marca === "Otro" ? (document.getElementById("marcaOtra").value.trim() || "Otro") : marca, model: escrito });
         if (id === "precio") {
           const m = parseFloat(String(e.target.value).replace(",", ".")) || 0;
           if (m >= 10) {
